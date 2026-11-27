@@ -7,7 +7,15 @@
 #
 # Replicas: 2 for restarts-without-downtime. Both point at one Postgres —
 # publication serializes on a row lock (§13.4), so replicas are safe.
-
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: registry
+  namespace: cnscp-registry
+  annotations:
+    iam.gke.io/gcp-service-account: cnscp-registry@padi-80910.iam.gserviceaccount.com
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -35,8 +43,21 @@ spec:
       labels:
         app: registry
     spec:
+      serviceAccountName: registry
       imagePullSecrets:
         - name: ghcr-token
+      initContainers:
+        - name: cloud-sql-proxy
+          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.1
+          restartPolicy: Always
+          args:
+            - --auto-iam-authn
+            - --port=5432
+            - cnscpio:us-east1:cnscp-canon
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+          securityContext:
+            runAsNonRoot: true
       containers:
         - name: registry
           image: ghcr.io/cnscp/registry:latest
@@ -52,14 +73,8 @@ spec:
             # from the CLI (§15.2). The host logs "authoring: credential table
             # only". The Phase 0 bootstrap form is still honoured by the code
             # if the variables are ever set again.
-            - name: POSTGRES_USER
-              valueFrom: { secretKeyRef: { name: registry-db, key: POSTGRES_USER } }
-            - name: POSTGRES_PASSWORD
-              valueFrom: { secretKeyRef: { name: registry-db, key: POSTGRES_PASSWORD } }
-            - name: POSTGRES_HOST
-              value: "db.gcp.cnscp.io"
             - name: DATABASE_URL
-              value: 'postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):5432/cp_registry?sslmode=no-verify'
+              value: 'postgresql://cnscp-registry%40padi-80910.iam@127.0.0.1:5432/cp_registry?sslmode=disable'
             # Sign-in and /account (design §15.3). The origin the Google and
             # GitHub callbacks are registered against; the client ids, client
             # secrets and the session-cookie key come from the registry-oauth
