@@ -1,7 +1,7 @@
 /**
  * The canonical Profile model — design §19.2.
  *
- * "The specification mandates no serialization (spec §2.2), so the Registry
+ * "The specification mandates no serialization (spec §5.5), so the Registry
  * stores the model and serves both." This is that model: the semantic content
  * of a Profile, owing nothing to either wire shape.
  *

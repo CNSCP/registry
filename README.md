@@ -1,25 +1,26 @@
 # Connection Profile Registry
 
 Part One (the allocation spine) and the Profile serialization mappers.
-Design: [`REGISTRY-DESIGN.md`](REGISTRY-DESIGN.md) v0.25.
+Design: [`REGISTRY-DESIGN.md`](REGISTRY-DESIGN.md) v0.26.
 
-**The normative anchor is the CNS/CP 2026 revision, published 16 September 2026 at
-[github.com/CNSCP/specification](https://github.com/CNSCP/specification).** It is pinned by
-hash — `072d4435…be6c0e`, 136,899 bytes — and `npm run verify-spec` checks that the copy
-beside this repository is still that one. The same bytes are served at
-[raw.githubusercontent.com/CNSCP/specification/main/cnscp-2026-specification.md](https://raw.githubusercontent.com/CNSCP/specification/main/cnscp-2026-specification.md),
-so the pin can be checked by anyone rather than only by someone holding the file.
+**The normative anchor is the CNS/CP specification, Version 1.0, Working Group Draft 01,
+released by the OSTERA CNSCP Working Group on 17 November 2026 at
+[wg.ostera.org/cnscp/work-items/cnscp](https://wg.ostera.org/cnscp/work-items/cnscp/).** It is pinned by
+hash — the SHA-512 OSTERA publishes for `draft-ts-cnscp-01.pdf`, `afcb5f5f…179223`, 672,109 bytes —
+and `npm run verify-spec` checks a local copy against it: a checkout of OSTERA's Working Group
+repository beside this one, or any path given as `npm run verify-spec -- <path to the PDF>`.
 
-The pin stays now that the revision is public, because a published working draft still
-revises: when the anchor moves, the check fails until the design and code are re-read against
-the new revision. It did exactly that on 9 September, and design §24.5 records what changed
-(the Unpublished rename, the Registry holding no unpublished content, Channels, Default). The
-16 September publication moved the pin without moving any citation — the same normative
-sentences, every §1–§10 subsection heading identical.
+The pin stays because a Working Group draft still revises: when the anchor moves, the check
+fails until the design and code are re-read against the new draft. It did exactly that on
+9 September, and design §24.5 records what changed (the Unpublished rename, the Registry
+holding no unpublished content, Channels, Default). Draft 01 moved the pin and fourteen
+citations, and no normative text: it carries the 16 September revision onto OSTERA's
+template, with §6–§10 unchanged.
 
-The December 2022 draft is kept as history under
+The 16 September revision and the December 2022 draft are kept as history at
+[github.com/CNSCP/specification](https://github.com/CNSCP/specification), the latter under
 [`2022/`](https://github.com/CNSCP/specification/tree/main/2022). This code does not follow
-it, and `spec2026.ts` refuses both superseded Status vocabularies by name ("Active" from
+the 2022 draft, and `spec2026.ts` refuses both superseded Status vocabularies by name ("Active" from
 2022, "Draft" from the 26 Aug 2026 draft) — that shape still exists in the world, so it is
 refused rather than silently reinterpreted.
 

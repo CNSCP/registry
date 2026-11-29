@@ -37,14 +37,14 @@ describe('the documents carry the pin the code holds (§25 Q10)', () => {
     // every `spec §n` citation belongs to, and an abbreviation there would be
     // an identifier a reader cannot check.
     assert.ok(
-      DESIGN.includes(SPEC_ANCHOR.sha256),
-      `REGISTRY-DESIGN.md does not contain the pinned hash ${SPEC_ANCHOR.sha256}. ` +
+      DESIGN.includes(SPEC_ANCHOR.sha512),
+      `REGISTRY-DESIGN.md does not contain the pinned hash ${SPEC_ANCHOR.sha512}. ` +
         `The pin moved in scripts/spec-anchor.mjs and the design document was left describing the previous one.`,
     );
   });
 
   test('the design document and the README agree on the byte count', () => {
-    const written = SPEC_ANCHOR.bytes.toLocaleString('en-US'); // 136,899
+    const written = SPEC_ANCHOR.bytes.toLocaleString('en-US'); // 672,109
     for (const [name, text] of [['REGISTRY-DESIGN.md', DESIGN], ['README.md', README]] as const) {
       assert.ok(
         text.includes(written) || text.includes(String(SPEC_ANCHOR.bytes)),
@@ -54,7 +54,7 @@ describe('the documents carry the pin the code holds (§25 Q10)', () => {
   });
 
   test('the README abbreviation is the pinned hash, shortened', () => {
-    // Derived, never typed: `072d4435…be6c0e` cannot outlive a re-pin.
+    // Derived, never typed: `afcb5f5f…179223` cannot outlive a re-pin.
     assert.ok(
       README.includes(abbreviate()),
       `README.md does not contain ${abbreviate()}. If the README abbreviates the hash differently, ` +
@@ -65,10 +65,11 @@ describe('the documents carry the pin the code holds (§25 Q10)', () => {
   test('neither document still names a superseded anchor as the current one', () => {
     // Prior pins may be cited as history — "the 8 September working copy
     // (442043a7…)" is a fact worth keeping. What must not appear is another
-    // 64-hex string inside the design's own anchor block.
-    const block = DESIGN.slice(DESIGN.indexOf('SHA-256'), DESIGN.indexOf('SHA-256') + 200);
-    const hashes = block.match(/\b[0-9a-f]{64}\b/g) ?? [];
-    assert.deepEqual(hashes, [SPEC_ANCHOR.sha256], 'the anchor block names exactly one hash, and it is the pin');
+    // hash inside the design's own anchor block. The pin is a SHA-512 since
+    // 29 November 2026 (OSTERA's published checksum), so 128 hex digits.
+    const block = DESIGN.slice(DESIGN.indexOf('SHA-512'), DESIGN.indexOf('SHA-512') + 300);
+    const hashes = block.match(/\b[0-9a-f]{64,128}\b/g) ?? [];
+    assert.deepEqual(hashes, [SPEC_ANCHOR.sha512], 'the anchor block names exactly one hash, and it is the pin');
   });
 
   test('the README cites the design document at its current version', () => {

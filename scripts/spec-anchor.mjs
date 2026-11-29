@@ -18,18 +18,34 @@
  */
 
 export const SPEC_ANCHOR = {
-  /** Where the copy sits, relative to the directory holding this repository. */
-  file: 'cnscp/specification/cnscp-2026-specification.md',
-  sha256: '072d443584c28b383c228a002ad10cc7e2f5d9bcab40b80d182d385062be6c0e',
-  bytes: 136899,
-  assembled: 'published 16 September 2026',
-  sections: '§1–§10 and Appendices A–C · editors Toby Considine and Anto Budiardjo',
-  // Published 16 Sept 2026 (§25 Q10). The same bytes are served here, so the
-  // pin can be checked by anyone, not only by someone holding the file:
-  published: 'https://raw.githubusercontent.com/CNSCP/specification/main/cnscp-2026-specification.md',
+  /**
+   * Where a copy sits, relative to the directory holding this repository: a
+   * checkout of OSTERA's Working Group repository
+   * (github.com/OSTERA-org-Working-Groups/cnscp). `verify-spec` also takes a path.
+   */
+  file: 'cnscp/03-Work-Items/cnscp/v1.0/draft-ts-cnscp-01.pdf',
+  // SHA-512, because that is the checksum OSTERA publishes for the file: the
+  // pin is OSTERA's number, checkable against its SHA512SUMS, not one of ours.
+  sha512: 'afcb5f5f70320dc991583c9811ef1c2a1eb79ed84a396496497caba9103cba6ff14dbec1cb0ecb00c709bd1d6dcbf66d9a1b84c1186b77aa29730402b6179223',
+  bytes: 672109,
+  assembled: 'released 17 November 2026',
+  sections: '§1–§11 and Appendices 1–5 · editors Toby Considine and Anto Budiardjo',
+  // Version 1.0, Working Group Draft 01 (draft-ts-cnscp-01). OSTERA serves the
+  // same bytes here, so the pin can be checked by anyone:
+  published: 'https://wg.ostera.org/cnscp/work-items/cnscp/v1.0/draft-ts-cnscp-01.pdf',
+  checksums: 'https://wg.ostera.org/cnscp/work-items/cnscp/v1.0/SHA512SUMS',
 };
 
 // Prior anchors, for the record:
+//   072d4435…be6c0e   16 Sept 2026, 136,899 bytes (SHA-256) — the published 2026
+//                     revision, cnscp-2026-specification.md at
+//                     github.com/CNSCP/specification, where it is kept as history.
+//                     Draft 01 changed no normative text: every sentence carrying a
+//                     requirement keyword in §1–§10 appears verbatim, and §6–§10 are
+//                     word for word identical. What changed is structure — OSTERA's
+//                     template relocated §2.2 → §5.5, §2.3 → §9.8, §4 → §3.3 and
+//                     §5 → §6.9, and Appendices A–C became 3–5 — so fourteen
+//                     citations here moved and the rest did not.
 //   442043a7…8a712c8  8 Sept 2026, 134,887 bytes — the working copy this design
 //                     was written against, one directory above the repository as
 //                     cnscp_2026_spec_clean_read_s1-10.md. The 16 Sept publication
@@ -42,6 +58,6 @@ export const SPEC_ANCHOR = {
 //                     unpublished-content, Channels, Default; design v0.6 has the deltas.
 
 /** The short form the README prints: first eight, ellipsis, last six. */
-export function abbreviate(sha256 = SPEC_ANCHOR.sha256) {
-  return `${sha256.slice(0, 8)}…${sha256.slice(-6)}`;
+export function abbreviate(hash = SPEC_ANCHOR.sha512) {
+  return `${hash.slice(0, 8)}…${hash.slice(-6)}`;
 }

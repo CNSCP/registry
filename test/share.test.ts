@@ -1,5 +1,5 @@
 /**
- * Sharing a form — design §20.3, "Sharing a form"; spec §5.3, §6.3, §7.3.
+ * Sharing a form — design §20.3, "Sharing a form"; spec §6.9.3, §6.3, §7.3.
  *
  * One authoritative store and two instances that follow it:
  *   - the AUTHOR's host (https://author.test), whose workspace holds the
