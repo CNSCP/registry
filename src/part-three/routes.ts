@@ -780,7 +780,7 @@ const SITE_STYLE = `
  */
 export const SITE_NAV: readonly { id: string; label: string; href: string }[] = [
   { id: 'home', label: 'Home', href: 'https://cnscp.io' },
-  { id: 'spec', label: 'Specification', href: 'https://github.com/CNSCP/specification' },
+  { id: 'spec', label: 'Specification', href: 'https://wg.ostera.org/cnscp/work-items/cnscp/' },
   { id: 'legal', label: 'Legal', href: 'https://cnscp.io/license/' },
   { id: 'about', label: 'About', href: 'https://cnscp.io/about.html' },
   { id: 'contact', label: 'Contact', href: 'https://cnscp.io/contact.html' },
