@@ -1,7 +1,7 @@
 # Connection Profile Registry
 
 Part One (the allocation spine) and the Profile serialization mappers.
-Design: [`REGISTRY-DESIGN.md`](REGISTRY-DESIGN.md) v0.26.
+Design: [`REGISTRY-DESIGN.md`](REGISTRY-DESIGN.md) v0.27.
 
 **The normative anchor is the CNS/CP specification, Version 1.0, Working Group Draft 01,
 released by the OSTERA CNSCP Working Group on 17 November 2026 at
