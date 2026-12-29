@@ -226,6 +226,18 @@ export async function resolveIndex(db: Queryable): Promise<IndexEntry[]> {
   return rows;
 }
 
+/** The paths a sitemap lists (§19.6): Prefixes that hold a name, then names with a published version. */
+export async function sitemapPaths(db: Queryable): Promise<string[]> {
+  const prefixes = (await resolveIndex(db)).filter((a) => a.names > 0).map((a) => `/${a.tlp}`);
+  const { rows } = await db.query<{ name: string }>(
+    `SELECT p.name FROM profile p
+      WHERE p.discarded_at IS NULL
+        AND EXISTS (SELECT 1 FROM profile_version v WHERE v.profile_id = p.id)
+      ORDER BY p.name`,
+  );
+  return [...prefixes, ...rows.map((r) => `/${r.name}`)];
+}
+
 /**
  * The catalog (§19.3's search affordance, grown up): a page of registered
  * names, optionally filtered by a string prefix or a substring search over

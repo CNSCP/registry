@@ -1,6 +1,6 @@
 # Connection Profile Registry — System Design
 
-**Status:** Draft v0.26 · 29 November 2026
+**Status:** Draft v0.27 · 29 December 2026
 **Normative anchor:** the CNS/CP specification, **Version 1.0, Working Group Draft 01** (`draft-ts-cnscp-01`), released by the OSTERA CNSCP Working Group on **17 November 2026** at [wg.ostera.org/cnscp/work-items/cnscp](https://wg.ostera.org/cnscp/work-items/cnscp/) — §1–§11 with Appendices 1–5, editors Toby Considine and Anto Budiardjo. Where this document and the specification differ, the specification wins and this document is wrong.
 
 > **The anchor is pinned, and anyone can check the pin.** This design is written against one identifiable artifact:
@@ -24,6 +24,8 @@
 **Reference convention:** *spec §7.3* cites the CNS/CP specification. A bare *§12* cites a section of this document.
 
 > **On this revision.** v0.3 was a single flow. v0.4 divided the work into the three parts it naturally has — allocation, authoring, and resolution — because they differ in who runs them, who uses them, how fast they change, and whether the specification constrains them at all. §4 defines the parts and the seams between them; §24 records what changed from v0.2 when the 2026 specification landed.
+>
+> **v0.27 tells search engines which address to keep (29 December).** New §19.6: canon's pages carry a canonical link, so a name and the version it shows are one page to a search engine rather than two, and `/.well-known/sitemap.xml` lists the pages worth finding.
 >
 > **v0.26 repins the anchor to OSTERA Working Group Draft 01 (29 November).** The specification is now a work item of the OSTERA CNSCP Working Group, and its Draft 01 (17 November) supersedes the 16 September revision. The anchor moves to the released PDF and to the SHA-512 OSTERA publishes for it (`afcb5f5f…179223`, 672,109 bytes); `verify-spec` hashes with SHA-512 and takes a path. The two texts were compared: no normative sentence changed and §6–§10 are identical, so the only citations that moved are the fourteen into the relocated sections (§2.2 → §5.5, §4.1 → §3.3.1, §4.4 → §3.3.4 and §5.3 → §6.9.3 of the specification). Nothing the Registry does changes.
 >
@@ -1039,6 +1041,16 @@ The operator sets it: `PAGE_CHROME`, defaulted from the entrypoint. **Canon's fr
 **What a frame never changes.** Machine representations, ETags, `Content-Digest` and caching (§18) are identical in all three frames and under any base path; the frame is applied to rendered pages only, and machine bodies carry their own `href`s unprefixed, as the API they are. HTML stays optional on an instance (§19.1): `RENDER_HTML=false` turns pages off, and a frame changes nothing for a JSON-only host. Inside every frame the §19.1 rules hold: the page never summarizes, and the raw document is one click away and named as the contract.
 
 *As built (9 October 2026):* `setFraming()` / `framingFromEnv()` in `src/part-three/routes.ts`, with the site frame the previous code moved unchanged — thirteen canon pages (index, catalog and search, allocation, name, version, and the not-found answers) rendered before and after and compared byte for byte. The instance's provenance seq is the cursor its follower reports after each sync, held in memory, so no page adds a query. `test/frames.test.ts` sweeps every page kind under each frame and under a base path.
+
+### 19.6 Which address a search engine keeps
+
+A browser meets one page at several addresses: `/acme.foo` shows the newest published version, which is also `/acme.foo:2`, and `/profiles/acme.foo` is an alias of both. Left to choose, a search engine picks one and reports the rest as duplicates. Canon's pages therefore carry `<link rel="canonical">`: **the bare name** for the version it shows, and **its own address** for every other version, because those are different documents. When a new version is published the name moves to it, and the version it showed before becomes its own page. Searches, later catalog pages and not-found answers carry none.
+
+This is advice to search engines about pages. It says nothing about references: a citation of `acme.foo:2` still means version 2 (§4.4), and no machine representation changes.
+
+**`GET /.well-known/sitemap.xml`** lists the front page, the catalog, every Prefix that holds a name, and every name with a published version. It is not at `/sitemap.xml` because that is a well-formed Profile name, and the dot rule (§4.4) gives it to one. A sitemap below the root is read for the whole host only when it is submitted to the search engine directly, so it has to be submitted once.
+
+Both belong to the site frame (§19.5). An instance's pages are copies: they carry no canonical link, and an instance serves no sitemap.
 
 ## 20. Distribution and local instances
 

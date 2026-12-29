@@ -214,6 +214,46 @@ describe('the site frame (canon)', () => {
   });
 });
 
+describe('the address search engines keep (§19.6)', () => {
+  const canonicalOf = (page: string) => page.match(/<link rel="canonical" href="([^"]+)">/)?.[1] ?? null;
+  const at = (path: string) => `https://cp.cnscp.io${path}`;
+
+  test('a name, its shown version and the /profiles alias share one address; other versions keep their own', async () => {
+    const { rows } = await authoritative.pool.query<{ name: string; newest: number }>(
+      `SELECT p.name, max(v.version)::int AS newest FROM profile p JOIN profile_version v ON v.profile_id = p.id
+        GROUP BY p.name HAVING count(*) > 1 AND bool_and(v.status = 'published') ORDER BY p.name LIMIT 1`,
+    );
+    const { name, newest } = rows[0]!;
+    for (const url of [`/${name}`, `/${name}:${newest}`, `/profiles/${name}`]) {
+      assert.equal(canonicalOf(await html(upstreamApp, url)), at(`/${name}`), url);
+    }
+    const older = `/${name}:${newest - 1}`;
+    assert.equal(canonicalOf(await html(upstreamApp, older)), at(older));
+  });
+
+  test('the front page, catalog, Prefix and unpublished-name pages name themselves; searches and not-found do not', async () => {
+    for (const url of ['/', '/profiles', '/padi', '/padi.appliance']) {
+      assert.equal(canonicalOf(await html(upstreamApp, url)), at(url), url);
+    }
+    for (const url of ['/profiles?q=light', '/profiles?offset=5', '/nosuch.name']) {
+      assert.equal(canonicalOf(await html(upstreamApp, url)), null, url);
+    }
+  });
+
+  test('the sitemap lists only addresses that are their own canonical, and an instance has none', async () => {
+    const sitemap = await upstreamApp.inject({ method: 'GET', url: '/.well-known/sitemap.xml' });
+    assert.equal(sitemap.statusCode, 200);
+    assert.match(String(sitemap.headers['content-type']), /application\/xml/);
+    const urls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
+    assert.ok(urls.includes(at('/padi.light')));
+    assert.ok(!urls.includes(at('/padi.appliance')), 'nothing is published under this name');
+    assert.equal(new Set(urls).size, urls.length);
+    for (const url of urls) assert.equal(canonicalOf(await html(upstreamApp, new URL(url).pathname)), url);
+
+    assert.equal((await instanceApp.inject({ method: 'GET', url: '/.well-known/sitemap.xml' })).statusCode, 404);
+  });
+});
+
 describe('the instance frame', () => {
   test('no page carries the cnscp.io site navigation, and none says "canonical"', async () => {
     asInstance();

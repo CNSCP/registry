@@ -33,6 +33,7 @@ import {
   resolveName,
   resolveVersion,
   searchCatalog,
+  sitemapPaths,
   type CatalogQuery,
   type ResolvedVersion,
   type VersionSummary,
@@ -333,6 +334,23 @@ export async function registerResolutionRoutes(app: FastifyInstance, deps: Resol
     },
   );
 
+  /**
+   * The sitemap (§19.6): the front page, the catalog, every Prefix that holds
+   * a name, and every name with something published. Canon's only — an
+   * instance's pages are copies. Under `/.well-known/` because `/sitemap.xml`
+   * is a well-formed Profile name, and the dot rule (§4.4) gives it to one.
+   */
+  if (renderHtml && deps.role !== 'instance') {
+    app.get('/.well-known/sitemap.xml', async (_request, reply) => {
+      const paths = ['/', '/profiles', ...(await sitemapPaths(db))];
+      const urls = paths.map((path) => `  <url><loc>${escape(CANON_ORIGIN + path)}</loc></url>`).join('\n');
+      return reply
+        .header('cache-control', 'no-cache')
+        .type('application/xml; charset=utf-8')
+        .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+    });
+  }
+
   /** `GET /<name>/registration` — spec §9.3: answers that a name is registered, and since when. */
   app.get<{ Params: { ref: string } }>('/:ref/registration', async (request, reply) => {
     const { name } = splitReference(request.params.ref);
@@ -494,8 +512,7 @@ export async function registerResolutionRoutes(app: FastifyInstance, deps: Resol
         // versions one click away. The machine shapes are untouched: this is
         // still the selection surface, still no-cache, and Match still reads
         // the JSON list above.
-        const newestFirst = [...registered.versions].sort((a, b) => b.version - a.version);
-        const pick = newestFirst.find((v) => v.status === 'published') ?? newestFirst[0];
+        const pick = shownAtName(registered.versions);
         const pill = (await heldBy([name])).get(name) ?? null;
         if (pick) {
           const resolved = await resolveVersion(db, name, pick.version);
@@ -928,14 +945,18 @@ const INSTANCE_STYLE = `
 
 export type NavId = 'registry' | 'catalog' | 'workspace' | 'account' | 'legal' | 'about';
 
-function siteChrome(title: string, active: NavId | null, body: string): string {
+/** Canon's own origin: the one a page's canonical address is written on (§19.6). */
+const CANON_ORIGIN = 'https://cp.cnscp.io';
+
+function siteChrome(title: string, active: NavId | null, body: string, canonical: string | null): string {
   const nav = (id: string, href: string, label: string) =>
     `<li><a${active === id ? ' class="active"' : ''} href="${href}">${label}</a></li>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
-<link rel="icon" href="https://cnscp.io/favicon.ico">
+${canonical === null ? '' : `<link rel="canonical" href="${escape(CANON_ORIGIN + canonical)}">
+`}<link rel="icon" href="https://cnscp.io/favicon.ico">
 <style>${SITE_STYLE}</style></head><body>
 <header class="site-header"><div class="bar">
   <a class="brand" href="https://cnscp.io"><img src="https://cnscp.io/CNSCP-Square.png" alt=""><span>CNS/CP</span></a>
@@ -960,8 +981,8 @@ ${body}
 }
 
 /** The frame this host wears (§19.5) around a page's body. */
-function chrome(title: string, active: NavId | null, body: string): string {
-  if (framing.kind === 'site') return siteChrome(title, active, body);
+function chrome(title: string, active: NavId | null, body: string, canonical: string | null = null): string {
+  if (framing.kind === 'site') return siteChrome(title, active, body, canonical);
   return underBase(framing.kind === 'instance' ? instanceChrome(title, active, body) : bareChrome(title, body));
 }
 
@@ -1011,9 +1032,12 @@ ${body}
 </body></html>`;
 }
 
-/** An interior page: the chrome around one content section. */
-export function page(title: string, body: string, active: NavId | null = null): string {
-  return chrome(title, active, `<main><section class="section"><div class="wrap">${body}</div></section></main>`);
+/**
+ * An interior page: the chrome around one content section. `canonical` is the
+ * path search engines should keep for it (§19.6); only the site frame writes it.
+ */
+export function page(title: string, body: string, active: NavId | null = null, canonical: string | null = null): string {
+  return chrome(title, active, `<main><section class="section"><div class="wrap">${body}</div></section></main>`, canonical);
 }
 
 /**
@@ -1158,6 +1182,12 @@ export function documentSections(document: {
      ${channelTable}`;
 }
 
+/** The version a bare name shows a browser: the newest published, or failing that the newest. */
+function shownAtName<V extends Pick<VersionSummary, 'version' | 'status'>>(versions: V[]): V | undefined {
+  const newestFirst = [...versions].sort((a, b) => b.version - a.version);
+  return newestFirst.find((v) => v.status === 'published') ?? newestFirst[0];
+}
+
 function renderVersion(version: ResolvedVersion, all?: VersionSummary[], unpublished: UnpublishedPill | null = null): string {
   // The page presents the ANSWER (§19.1): current Status, Owner and Website
   // over the frozen content, exactly as the machine shapes answer.
@@ -1182,6 +1212,10 @@ function renderVersion(version: ResolvedVersion, all?: VersionSummary[], unpubli
        <code>GET /${escape(version.name)}:${version.version}</code>
        with <code>Accept: application/cp+json; profile=2026</code>.
        SHA-256 <code>${escape(version.content_hash)}</code>.</div>`,
+    null,
+    // The bare name shows this same page for one version, so that version's
+    // canonical address is the name. Every other version is its own page.
+    all && shownAtName(all)?.version === version.version ? `/${version.name}` : `/${version.name}:${version.version}`,
   );
 }
 
@@ -1212,6 +1246,8 @@ function renderVersionList(
          ? '<p>No published versions. The name is registered; its unpublished form is held in the workspace on this host (§20.3) — the pill above.</p>'
          : '<p>No published versions. The name is registered; its working document lives with its author (spec §7.3).</p>'
        : `<table><tr><th>Version</th><th>Status</th><th>Published</th></tr>${rows}</table>`}`,
+    null,
+    `/${body.name}`,
   );
 }
 
@@ -1243,6 +1279,8 @@ function renderAllocation(
     `<h1><code>cp:${escape(body.tlp)}</code></h1>
      <p>Held by ${escape(body.holder ?? 'the operator')}.</p>
      <table><tr><th>Name</th><th>Versions</th></tr>${rows}</table>`,
+    null,
+    `/${body.tlp}`,
   );
 }
 
@@ -1336,7 +1374,7 @@ function renderIndex(
     Machines receive <span class="mono">application/cp+json</span>; these pages are the same
     documents, rendered.</div>
 </div></section>
-</main>`);
+</main>`, '/');
 }
 
 function renderCatalog(
@@ -1393,6 +1431,8 @@ function renderCatalog(
      <p class="raw">A text search over registered names and published Headers. No relationship may be
      inferred between names (spec §7.7); this is not an index. <a href="/">All Prefixes</a>.</p>`,
     'catalog',
+    // The plain catalog only: a search or a later page is not a second copy of it.
+    q || prefix || offset > 0 ? null : '/profiles',
   );
 }
 
