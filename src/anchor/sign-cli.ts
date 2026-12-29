@@ -78,7 +78,7 @@ function newKey(keyId: string): void {
   );
   console.log(`Then register the public key on the Registry:\n`);
   console.log(
-    `  kubectl -n cp-registry exec deploy/registry -- npm run operator -- anchor trust \\\n` +
+    `  kubectl -n cnscp-registry exec deploy/registry -- npm run operator -- anchor trust \\\n` +
       `      --key-id ${keyId} --public-key ${publicRaw} --by <operator email>\n`,
   );
 }
@@ -137,7 +137,7 @@ async function main(): Promise<void> {
   console.log(`\nhead ${fields.head_seq} · signed by ${KEY_ID} (${raw.toString('base64url').slice(0, 12)}…)\n`);
   console.log('Publish it, both places:\n');
   console.log(
-    `  kubectl -n cp-registry exec -i deploy/registry -- npm run operator -- anchor publish --by <operator email> <<'JSON'\n${json}\nJSON\n`,
+    `  kubectl -n cnscp-registry exec -i deploy/registry -- npm run operator -- anchor publish --by <operator email> <<'JSON'\n${json}\nJSON\n`,
   );
   console.log(`  and commit the same document to the public anchor mirror.\n`);
 }

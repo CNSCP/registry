@@ -60,7 +60,11 @@ spec:
             runAsNonRoot: true
       containers:
         - name: registry
-          image: ghcr.io/cnscp/registry:latest
+          # Pinned to a commit, never :latest. This is the release that was live
+          # when the line was last edited, so it can lag: apply this file with
+          # the command in deploy/RELEASING.md step 3, which puts the release's
+          # own SHA here. A bare `kubectl apply` would roll canon back to it.
+          image: ghcr.io/cnscp/registry:3c315537e18cd9635296ae0a5e952f3d95fd2d42
           ports:
             - containerPort: 8082
           env:
