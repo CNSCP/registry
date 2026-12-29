@@ -27,16 +27,16 @@ attaching them to the organization that holds their Prefix.
    The operator does this only for an organization's **first admin**, or for repairs:
 
    ```sh
-   kubectl -n cp-registry exec deploy/registry -- \
+   kubectl -n cnscp-registry exec deploy/registry -- \
      npm run operator -- user find --email jane@cimetrics.com          # what the Registry knows
-   kubectl -n cp-registry exec deploy/registry -- \
+   kubectl -n cnscp-registry exec deploy/registry -- \
      npm run operator -- member add --org "Cimetrics Inc." --user jane@cimetrics.com --role admin --by anto@padi.io
    # --role admin is shorthand for: role grant --branch '*' --roles admin,register,publish
    # (--role author: register,publish). Narrower grants:
-   kubectl -n cp-registry exec deploy/registry -- \
+   kubectl -n cnscp-registry exec deploy/registry -- \
      npm run operator -- role grant --org "Cimetrics Inc." --user jane@cimetrics.com \
        --branch cimetrics.ak --roles register,publish --by anto@padi.io
-   kubectl -n cp-registry exec deploy/registry -- npm run operator -- role list --org "Cimetrics Inc."
+   kubectl -n cnscp-registry exec deploy/registry -- npm run operator -- role list --org "Cimetrics Inc."
    ```
 
    `member add` works before they have signed in, too: a row created with `user add` is
@@ -47,7 +47,7 @@ attaching them to the organization that holds their Prefix.
    the same act:
 
    ```sh
-   kubectl -n cp-registry exec deploy/registry -- \
+   kubectl -n cnscp-registry exec deploy/registry -- \
      npm run operator -- allocation transfer --tlp ibb --to "C4SB (Coalition for Smarter Buildings)" --create \
        --evidence "Released to its claimant under §10.2 ruling 4; <who represents them, and how you know>" --by anto@padi.io
    ```
@@ -89,9 +89,9 @@ person is not going to sign in for them. Everything runs inside the cluster, aga
 production database, and records the operator who ran it (`--by`). Nothing here needs a token.
 
 ```sh
-kubectl -n cp-registry exec deploy/registry -- \
+kubectl -n cnscp-registry exec deploy/registry -- \
   npm run operator -- user add --email jane@cimetrics.com --name "Jane Doe" --by anto@padi.io
-kubectl -n cp-registry exec deploy/registry -- \
+kubectl -n cnscp-registry exec deploy/registry -- \
   npm run operator -- credential mint --user jane@cimetrics.com --kind human \
     --scopes register,steward,release,publish --label "Jane Doe, Cimetrics author" --by anto@padi.io
 ```
@@ -106,8 +106,8 @@ one only when it cannot apply.
 People revoke their own tokens on `/account`. The operator can list and revoke any:
 
 ```sh
-kubectl -n cp-registry exec deploy/registry -- npm run operator -- credential list
-kubectl -n cp-registry exec deploy/registry -- \
+kubectl -n cnscp-registry exec deploy/registry -- npm run operator -- credential list
+kubectl -n cnscp-registry exec deploy/registry -- \
   npm run operator -- credential revoke --id <uuid> --reason "rotated" --by anto@padi.io
 ```
 
@@ -128,7 +128,7 @@ GCP project (External, in production, basic scopes only); the GitHub OAuth App u
 variables runs without sign-in, exactly as before.
 
 Rotating a client secret: add the new one at the provider, update the secret
-(`kubectl -n cp-registry create secret generic registry-oauth --from-env-file=… --dry-run=client -o yaml | kubectl apply -f -`),
+(`kubectl -n cnscp-registry create secret generic registry-oauth --from-env-file=… --dry-run=client -o yaml | kubectl apply -f -`),
 roll the Deployment, then delete the old one at the provider. Rotating `CP_SESSION_SECRET`
 signs everyone out and nothing else.
 

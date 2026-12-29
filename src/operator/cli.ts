@@ -24,7 +24,7 @@
  *   npm run operator -- organization rename --org "Padi, Inc." --to "CNS/CP" --by anto@padi.io
  *
  * Runs against DATABASE_URL directly — inside the cluster via
- * `kubectl -n cp-registry exec deploy/registry -- npm run operator -- …` —
+ * `kubectl -n cnscp-registry exec deploy/registry -- npm run operator -- …` —
  * so it needs no token of its own; --by names the operator principal every
  * act is recorded under (§4.3). A minted token is printed ONCE, to this
  * terminal, and exists nowhere else: hand it over out of band
